@@ -1,7 +1,18 @@
 local dir = assert(app.current().entry:match("^(.*)/[^/]+$"))
+local function use_english()
+    local raw = file.getcontents("/sd/apps/settings.json")
+    local codec = json or sjson
+    if not raw or not codec then return false end
+    local ok, settings = pcall(codec.decode, raw)
+    if not ok or type(settings) ~= "table" then return false end
+    local lang = settings.language or settings.locale or settings.lang or "zh"
+    return lang ~= "" and lang:lower():sub(1, 2) ~= "zh"
+end
+local english = use_english()
+local names = english and dofile(dir .. "/names_en.lua")
 local birds, by_id, total_weight = {}, {}, 0
 for id, name, weight in assert(file.getcontents(dir .. "/birds.csv")):gmatch("(%d+),([^,\r\n]+),(%d+)") do
-    local bird = {id = id, name = name, count = 0}
+    local bird = {id = id, name = names and names[id] or name, count = 0}
     total_weight = total_weight + tonumber(weight)
     bird.limit = total_weight
     birds[#birds + 1] = bird
@@ -66,11 +77,12 @@ local function show_stats()
     local lines = {}
     for i = (page-1)*page_size+1, math.min(#birds, page*page_size) do
         local b = birds[i]
-        lines[#lines+1] = b.id .. "    " .. (b.count == 0 and "???" or b.name .. "    ×" .. b.count)
+        local prefix = english and "" or b.id .. "    "
+        lines[#lines+1] = prefix .. (b.count == 0 and "???" or b.name .. "  ×" .. b.count)
     end
-    lv_label_set_text(heading, string.format("观鸟图鉴   %d/%d 种   %d 次", discovered, #birds, total))
+    lv_label_set_text(heading, string.format(english and "Birds %d/%d   Sightings %d" or "观鸟图鉴   %d/%d 种   %d 次", discovered, #birds, total))
     lv_label_set_text(entries, table.concat(lines, "\n"))
-    lv_label_set_text(footer, string.format("%d/%d    左右翻页    后倾返回", page, pages))
+    lv_label_set_text(footer, string.format(english and "%d/%d  L/R: Page  Tilt back: Close" or "%d/%d    左右翻页    后倾返回", page, pages))
 end
 
 local function display(bird, caption_text)
@@ -88,8 +100,15 @@ local function encounter()
             local saved = fd and fd:write(bird.id .. "\n")
             if fd then fd:close() end
             if saved then count_sighting(bird) end
-            local detail = saved and (bird.count == 1 and "首次遇见" or "第" .. bird.count .. "次遇见") or "记录保存失败"
-            display(bird, bird.name .. "  " .. detail)
+            local detail
+            if not saved then
+                detail = english and "Save failed" or "记录保存失败"
+            elseif bird.count == 1 then
+                detail = english and "First sighting" or "首次遇见"
+            else
+                detail = english and "Sightings: " .. bird.count or "第" .. bird.count .. "次遇见"
+            end
+            display(bird, bird.name .. (english and "\n" or "  ") .. detail)
             return
         end
     end
@@ -144,15 +163,39 @@ app.on("imu", function(_, roll, pitch, _, _, _, now)
     end
 end)
 local timer = tmr.create()
+local stopped = false
+local PAD_SOURCE = "ble-main"
+local PAD_SELECT, PAD_HOME = 4096, 32768
+local function stop()
+    if stopped then return end
+    stopped = true
+    timer:unregister()
+    app.on("imu", nil)
+    key.off(key.HOME)
+    if controller and controller.on then controller.on(PAD_SOURCE, nil) end
+    player:close()
+    lv_obj_clean(root)
+    lv_font_free(font)
+end
+
+local function leave()
+    if stopped then return end
+    stop()
+    app.exit()
+end
+
+key.on(key.HOME, function(event)
+    if event == key.SHORT then leave() end
+end)
+if controller and controller.on then
+    controller.on(PAD_SOURCE, function(_, event)
+        if (event.pressed & (PAD_SELECT | PAD_HOME)) ~= 0 then leave() end
+    end)
+end
+
 timer:alarm(67, tmr.ALARM_AUTO, function()
-    if app.exiting() then
-        timer:unregister()
-        player:close()
-        app.on("imu", nil)
-        lv_obj_clean(root)
-        lv_font_free(font)
-        return
-    end
+    if stopped then return end
+    if app.exiting() then stop(); return end
     player:step()
     if caption_time and ((millis()-caption_time) & 0x7fffffff) >= 5000 then
         lv_label_set_text(caption, "")

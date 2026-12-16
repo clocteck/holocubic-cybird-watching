@@ -1,1 +1,78 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>赛博观鸟器</title><h1>赛博观鸟器</h1><p>观察 56 种动画，收集每次相遇。左右倾斜保持约一秒，随机遇见一只鸟。两次换鸟间隔至少十秒。</p><p>前倾保持一秒打开观鸟图鉴，左右倾斜翻页，后倾返回。每次动作后让设备回正。</p><p>动画和鸟类配置来自 <a href="https://github.com/Mangome/cybird-watching">Mango 的 CybirdWatching</a>。</p></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛博观鸟器</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1715;color:#ecf6eb;font:15px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:620px;margin:auto;padding:clamp(14px,5vw,30px);background:linear-gradient(#19352e,transparent 180px)}
+header{display:flex;align-items:center;gap:14px}
+img{width:64px;height:64px;border-radius:14px}
+h1{font-size:clamp(20px,5vw,27px);line-height:1.2;margin:0 0 6px}
+small,footer{color:#b6cdc2;font-size:13px}
+p{margin:12px 0}
+dl{margin:0}
+dt{border-top:1px solid #ffffff24;padding-top:10px;color:#c6ee9c;font-weight:650}
+dd{margin:3px 0 12px}
+a{color:#a3e3d6;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="data:image/png;base64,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" alt="赛博观鸟器"><div>
+<h1 data-en="Cybird Watching">赛博观鸟器</h1>
+<small><span data-en="Author">原作者</span> Mango · v1.0.2 · ≈23.96 MiB</small>
+</div></header>
+<p data-en="Spot 56 animated birds. Your field guide keeps a count of each bird you see on this device.">邂逅 56 种动画小鸟。每次遇见都会记录在本机图鉴中。</p>
+<dl>
+<dt data-en="Watch">观鸟</dt>
+<dd data-en="Tilt left or right at least 20° for one second to draw a bird at random. Return upright after each gesture. Wait 10 seconds between draws.">向左或向右倾斜至少 20°，保持一秒，随机换鸟。每次操作后回正，两次换鸟至少间隔 10 秒。</dd>
+<dt data-en="Field guide">图鉴</dt>
+<dd data-en="Tilt forward for one second to open the guide. Tilt left or right to turn pages and back to resume watching.">前倾一秒打开图鉴，左右倾斜翻页，后倾返回观鸟。</dd>
+<dt data-en="Exit">退出</dt>
+<dd data-en="Press HOME on the device or SELECT / HOME on a connected HID Pad (ble-main). The gamepad only controls exit.">短按设备 HOME，或按 HID Pad（ble-main）的 SELECT / HOME 返回启动器。手柄仅用于退出。</dd>
+<dt data-en="Install">安装</dt>
+<dd data-en="Install from Community Apps or copy the contents of package/ to /sd/apps/cybird_watching/. Keep sightings.log when upgrading. No computer is needed to run the app.">从社区应用安装，或将 package 内的文件复制到 /sd/apps/cybird_watching/。升级时保留 sightings.log。运行时无需电脑。</dd>
+</dl>
+<footer><a href="https://github.com/clocteck/holocubic-cybird-watching" data-en="HoloCubic port">移植项目</a> · <a href="https://github.com/Mangome/cybird-watching" data-en="Original project">原项目</a><br>
+<span data-en="Animation and bird data">动画与鸟类配置</span> © 2025 Mango · MIT<br>Noto Sans CJK · SIL OFL 1.1</footer>
+</main>
+<script>
+// Embedded in single-file app descriptions. Never writes device settings.
+window.CubicInfoLanguage = (function () {
+  function normalize(value) {
+    var v = String(value || "").replace(/_/g, "-").toLowerCase();
+    if (/^de(?:-|$)/.test(v)) return "de";
+    if (/^ja(?:-|$)/.test(v)) return "ja";
+    if (/^zh-(?:tw|hk|mo|hant)(?:-|$)/.test(v)) return "zh-TW";
+    if (/^zh(?:-|$)/.test(v)) return "zh-CN";
+    return "en";
+  }
+  var requested = "", stored = "", listeners = [];
+  try { var q = new URLSearchParams(location.search); requested = q.get("lang") || q.get("language") || ""; } catch (_) {}
+  try { stored = localStorage.getItem("cubic.mainpage.language") || ""; } catch (_) {}
+  var current = normalize(requested || stored || navigator.language);
+  function publish(value) { current = normalize(value); listeners.forEach(function (fn) { fn(current); }); }
+  if (!requested) {
+    fetch("/api/system/fs/file?path=%2Fsd%2Fapps%2Fsettings.json", {cache:"no-store"})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (s) { if (s && (s.language || s.locale || s.lang)) publish(s.language || s.locale || s.lang); })
+      .catch(function () {});
+  }
+  return { normalize:normalize, subscribe:function (fn) { listeners.push(fn); fn(current); } };
+}());
+
+const fields = [...document.querySelectorAll('[data-en]')];
+const chinese = fields.map(el => el.textContent);
+CubicInfoLanguage.subscribe(lang => {
+  const zh = lang.startsWith('zh');
+  document.documentElement.lang = zh ? 'zh-CN' : 'en';
+  fields.forEach((el,i) => { el.textContent = zh ? chinese[i] : el.dataset.en; });
+  document.title = document.querySelector('h1').textContent;
+  document.querySelector('img').alt = document.title;
+});
+</script>
+</body>
+</html>
