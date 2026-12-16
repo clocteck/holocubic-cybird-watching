@@ -1,0 +1,12 @@
+name = Cybird Watching
+name_zh = 赛博观鸟器
+name_zh_cn = 赛博观鸟器
+name_en = Cybird Watching
+kind = app
+category = game
+catalog_scope = community
+entry = main.lua
+icon = main.png
+description = Watch animated birds and collect sightings.
+description_zh = 倾斜切换小鸟，在图鉴中查看每种鸟的观测次数。
+version = 1.0.1
